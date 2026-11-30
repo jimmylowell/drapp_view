@@ -11,7 +11,7 @@ user should be able to browse around without downloading/killing bandwidth, find
 area they want to explore through the years, and be able to save photos downloaded.
 panning/zooming should not kill bandwidth immediately."
 
-- **The first screen** is the photograph, edge to edge: Union Station in 2024. The one
+- **The first screen** is the photograph, edge to edge: the State Capitol in 2024. The one
   action on it is moving the map.
 - **Who it is for:** someone who lives in the Denver region and wants to see their
   block, now and before.

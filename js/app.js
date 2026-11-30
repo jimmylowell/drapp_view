@@ -32,7 +32,7 @@
   const MIN_BLOCK = 200;           // a read smaller than this many screen pixels a side is not worth making
   const PATCHES_KEPT = 5;          // per year, in memory
   const SHARPEN_ZOOM = 19;         // full screen detail is asked for from here in, once the map rests
-  const HOME = { lat: 39.753227, lon: -105.000094, z: 17 };     // Union Station
+  const HOME = { lat: 39.73925, lon: -104.98485, z: 17 };       // State Capitol
   const PLACES = [
     ['Union Station', 39.753227, -105.000094, 18],
     ['Coors Field', 39.756031, -104.992928, 18],
