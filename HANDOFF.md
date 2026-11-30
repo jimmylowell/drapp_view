@@ -20,7 +20,8 @@
 
 **Open.**
 - DRCOG's bucket now has a `2024/` folder of archive tiles; the page does not use it (2024 is tiles).
-- 2004 tile `3075375_1695645` (Golden) is indexed but missing from DRCOG's bucket.
+- Indexed files missing from DRCOG's bucket, so a read there finds nothing: 1,292 in 2004 (among them `3075375_1695645`, Golden), 1,970 in 2010, 1,071 in 2012, one in 2014, five in 2016 ([docs/design.md](docs/design.md), *The read years as tiles: sizes*).
+- **The read years as tiles** is a proposal waiting on his choices: 9.47 TB read, about 0.64 TB as WebP tiles, and four ways to serve them, with the choices listed at the end of *The read years as tiles: where they would be served* in [docs/design.md](docs/design.md). Nothing is pulled until DRCOG has been asked.
 - The 2010 index file is 1.4 MB (187 KB compressed) because 2010 was cut into quarter-section tiles.
 - Louisville serves DRAPP 2004 at 0.3048 m and answers cross-origin, but no licence or terms page of the city's was found; with one it could be drawn like Boulder's.
 - Looked for 2004–2016 as a map service for Denver itself and found none that answers: MapMart's `DRCOG/Denver_CO_{year}` services (which Littleton's portal points at) no longer resolve, and denvergov.org's image services reset the connection.
