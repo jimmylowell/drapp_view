@@ -130,6 +130,109 @@ file (60–190 KB compressed) the first time that year is picked. The live query
 fallback for a year with no baked file. On 2026-11-12 DRCOG's query endpoint hung for
 an hour while the archive was fine; with the index baked, that no longer stops a read.
 
+## The read years as tiles: sizes
+
+**Proposed, not built.** The read years would become tiles like every other year, at the
+photograph's own resolution, never coarser: the archive's point is its detail. They
+stay tiles, never a window on a file.
+
+**What the page reads, counted.** Files are the ones the baked index links that the
+archive bucket lists (the bucket's own listing, `drapparchive`, read 2026-11-30); bytes
+are the listing's sizes; the pixel is each file's world file (`.tfw`), read for four
+files of each resolution class in the index. Area is the index boxes of those files.
+
+| Year | Files | Bytes | Ground a pixel covers | Area, km² | Tiles, WebP (scaled) | Tiles, JPEG (scaled) | Cutting, hours (scaled) |
+|---|---|---|---|---|---|---|---|
+| 2004 | 6,434 | 0.50 TB | 1 ft everywhere | 14,944 | 46 GB | 75 GB | 14 |
+| 2006 | 6,614 | 0.50 TB | 1 ft everywhere (3,040 files the index calls 6 in are 1 ft in their world files) | 15,362 | 48 GB | 77 GB | 15 |
+| 2010 | 17,628 | 0.86 TB | 3 in over 1,103 km², 6 in over 4,958, 1 ft over 8,893 | 14,954 | 113 GB | 203 GB | 37 |
+| 2012 | 5,713 | 1.50 TB | 6 in over 6,642 km², 1 ft over 8,380 | 15,022 | 97 GB | 168 GB | 28 |
+| 2014 | 9,019 | 2.96 TB | 3 in over 1,841 km², 6 in over 7,773, 1 ft over 8,221 | 17,835 | 163 GB | 296 GB | 53 |
+| 2016 | 9,454 | 3.16 TB | 3 in over 2,204 km², 6 in over 7,449, 1 ft over 8,221 | 17,874 | 170 GB | 311 GB | 57 |
+| **All** | **54,862** | **9.47 TB** | | | **0.64 TB** | **1.13 TB** | **203** |
+
+The bucket holds more than the page reads: 11.51 TB under these six years, counting
+copies the index does not link (2006's `tif/` folder and JPEG 2000 files, 2010's
+`GSD…_4band_Final` folders, 2012's JPEG 2000 files). And some files the index links
+are not in the bucket: 1,292 in 2004, 1,970 in 2010, 1,071 in 2012, one in 2014, five
+in 2016, so a read there finds nothing today.
+
+**The sample the tile columns are scaled from.** Two squares over downtown Denver
+(16th and Champa), read by range requests out of the archive files, 208 MB downloaded:
+
+| Sample | Pixel | Deepest zoom | WebP q80, deepest zoom | JPEG q80, deepest zoom | Cutting zoom 10 to deepest, WebP |
+|---|---|---|---|---|---|
+| 2004, `3140375_1695645`, 1 km × 1 km | 1 ft | 19 (0.23 m a pixel here) | 2.33 MB | 3.75 MB | 3.4 s |
+| 2016, `N1E190c`, 500 m × 500 m | 3 in | 21 (0.057 m) | 5.51 MB, so 22.0 MB a km² | 11.0 MB, so 44.0 MB a km² | 10.8 s, so 43 s a km² |
+
+Cut with `gdal2tiles.py --xyz --tiledriver WEBP --webp-quality 80`, the settings the
+USGS years use, ten processes on a 12-thread laptop; JPEG is the same tiles written at
+quality 80. The deepest zoom is the first one at least as fine as the photograph:
+19 for 1 ft, 20 for 6 in, 21 for 3 in. 2016's half kilometre stands in for a whole one
+because a full square kilometre at 3 in is 689 MB of raw pixels.
+
+**How each year's columns are worked out.** For each resolution class: its area ×
+bytes a km² at its deepest zoom × 4/3 for the zooms above it. Bytes a km²: 1 ft, 2.33
+MB (WebP) and 3.75 MB (JPEG), from the 2004 sample; 3 in, 22.0 and 44.0, from the 2016
+sample; 6 in, 8.0 and 14.2, from the 2016 sample's own zoom 20 (made from the 3 in
+photograph, so likely a little larger than a 6 in photograph would give). Cutting: 3.4
+s a km² at 1 ft, 43 s at 3 in, 11 s at 6 in (a quarter of 3 in's pixels). So 2016,
+WebP: (8,221 × 2.33 + 7,449 × 8.0 + 2,204 × 22.0) × 4/3 = 170 GB. **Scaled from two
+downtown samples of 1 and 0.25 km²**: the region is mostly fields, foothills and
+forest, which compress differently, so these are likely sizes, not counts. About 98
+million tiles in all (each class's area over its deepest tile's ground, 3,453 m² at
+zoom 19 here, × 4/3).
+
+**Disk.** The XPS has 371 GB free (`df`, 2026-11-30): a twenty-fifth of the 9.47 TB
+pull, and less than the 0.64 TB of tiles. The largest single year as WebP (2016, 170
+GB) does fit. So a run would go a year at a time and a block of files at a time: pull,
+cut, delete the source, pack the year, upload, delete the tiles; or on a machine with
+the room.
+
+## The read years as tiles: where they would be served
+
+**Proposed, not built.** Prices read 2026-11-30 on each vendor's own page.
+
+| Way | Cost a month | Who pays | What has to be asked, of whom |
+|---|---|---|---|
+| **DRCOG hosts the tiles**, handed back to it as one PMTiles file a year | 0.64 TB in S3 Standard in us-east-2 is about $15 storage ($0.023 a GB-month), plus $0.09 a GB sent out (the samples' deepest tiles average 4.5 to 6.8 KB, so about $0.60 per million tiles shown) and $0.004 per 10,000 reads ([AWS price list for S3 and data transfer, us-east-2](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/us-east-2/index.json)) | DRCOG | DRCOG: whether it will take and serve the tiles, and its yes before anything is pulled from its bucket |
+| **AWS Open Data Sponsorship** | $0 | AWS: the program "covers the cost of storing and sharing publicly available, high-value, cloud-optimized datasets" ([AWS](https://aws.amazon.com/opendata/open-data-sponsorship-program/)) | An application at [application.opendata.aws](https://application.opendata.aws/), judged on accessibility (documented, openly licensed, open formats), cloud readiness, community engagement and demand; a decision "generally within a two-week period". It is for data providers, so DRCOG would apply or stand behind it |
+| **Source Cooperative** | $0 on its pages; no price for publishers is given | Radiant Earth, a non-profit, with "in-kind support from AWS and Azure for data hosting" ([docs](https://docs.source.coop/what-is-source)) | Source is in beta: "publishing data requires applying to be a beta tester" ([create an account](https://docs.source.coop/create-an-account)). Its data is public and served through an S3-compatible API |
+| **R2, as the USGS years are** | About $9.40 for 0.64 TB WebP ($0.015 a GB-month past 10 GB free; JPEG would be about $16.80). Reads: 10 million a month free, then $0.36 a million. No charge for bandwidth ([R2 pricing](https://developers.cloudflare.com/r2/pricing/)) | The site's owner | Nobody; a new prefix in the existing bucket |
+| R2 with a Worker in front | The above, plus Workers: 100,000 requests a day free, or $5 a month for 10 million and $0.30 a million past that ([Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)) | The site's owner | Nobody |
+
+**What the 512 MB cache limit means here.** Cloudflare's Free, Pro and Business plans
+cache no file over 512 MB ([default cache behaviour](https://developers.cloudflare.com/cache/concepts/default-cache-behavior/)).
+One file a year is 46 to 170 GB, so it would never be cached, by zoom or otherwise:
+2016's deepest zoom alone is about 48 GB. Three ways round it:
+
+- **No cache.** Every tile is a read from R2: about 130 to 150 ms each (as measured on
+  the USGS files uncached), each one counted toward the 10 million free reads.
+- **Split into files under 512 MB**, by zoom and by area: on the order of a hundred to
+  three hundred and fifty files a year. The page would have to work out which file
+  holds a tile.
+- **A Worker** answering `/year/z/x/y` from the PMTiles file and caching each tile on
+  its own (the Cache API's limit is 512 MB an object, [Workers limits](https://developers.cloudflare.com/workers/platform/limits/));
+  this also gives plain tile addresses other map programs can read.
+
+Packed as PMTiles, the upload is a handful of files a year; loose, it would be about 98
+million uploads, $4.50 a million past the free million.
+
+**The choices that are his:**
+
+1. Whether to ask DRCOG first, and what to offer: the tiles back to host, or its yes to
+   a pull with the tiles hosted elsewhere.
+2. Which host: DRCOG, a free open-data host, or R2 at his cost.
+3. WebP (0.64 TB) or JPEG (1.13 TB). WebP is what every other tiled year here uses.
+4. Where the cutting runs: about 200 hours on the XPS a year at a time within 371 GB,
+   or a machine with the room.
+
+**The run's lean, marked as a lean:** ask DRCOG first, offering the tiles back; if it
+will not host them, ask it to stand behind an AWS Open Data application, since a
+sponsorship would carry storage and transfer at no cost to anyone here. Failing both,
+R2 with no cache and no Worker is about $9.40 a month and charges nothing for bandwidth;
+a Worker waits until the reads pass the free 10 million a month.
+
 ## Saving
 
 - **This year, as a photo:** a mosaic year is asked for once, straight from DRCOG's
