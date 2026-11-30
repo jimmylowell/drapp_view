@@ -1095,14 +1095,33 @@
     if (ll.length === 2 && ll.every(Number.isFinite)) { out.lat = ll[0]; out.lon = ll[1]; out.z = Math.max(9, Math.min(22, Math.round(+h.get('z')) || 19)); }
     return out;
   }
-  let pin = null;
+  /* The dot shows where a search landed, then fades out after a few
+     seconds; the first pan or zoom on the map takes it away at once. */
+  let pin = null, pinTimer = 0, pinWatch = false;
+  function dropPin() {
+    clearTimeout(pinTimer);
+    if (pin) map.removeLayer(pin);
+    pin = null;
+  }
+  function fadePin() {
+    const p = pin, e = p && p.getElement();
+    if (!e) return dropPin();
+    e.style.transition = 'opacity .6s';
+    e.style.opacity = '0';
+    pinTimer = setTimeout(() => { if (pin === p) dropPin(); }, 650);
+  }
   function go(lat, lon, z, label) {
     stopPlay();
     map.setView([lat, lon], z, { animate: false });
-    if (pin) map.removeLayer(pin);
-    pin = null;
+    dropPin();
     if (label) {
       pin = L.circleMarker([lat, lon], { pane: 'marks', radius: 7, color: '#fff', weight: 2, fillColor: '#e8c36a', fillOpacity: 1, interactive: false }).addTo(map);
+      pinTimer = setTimeout(fadePin, 3000);
+      if (!pinWatch) {
+        pinWatch = true;
+        const c = map.getContainer();
+        for (const t of ['pointerdown', 'wheel', 'keydown']) c.addEventListener(t, () => { if (pin) dropPin(); }, { passive: true });
+      }
     }
     if (!regionLL.contains([lat, lon])) toast('That is outside the Denver region the photographs cover.', 6000);
   }
